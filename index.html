@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="glass">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ricardo van der Boor · Athlete OS</title>
+<style>
+:root, [data-theme="glass"] {
+  --bg: #071916;
+  --card: rgba(13, 28, 25, 0.56);
+  --card-h: rgba(20, 40, 36, 0.7);
+  --edge: rgba(255, 255, 255, 0.14);
+  --text: #f4f7f5;
+  --muted: rgba(238, 245, 240, 0.58);
+  --soft: rgba(238, 245, 240, 0.34);
+  --accent: #ff7a3d;
+  --accent-s: rgba(255, 122, 61, 0.18);
+  --bar: rgba(246, 243, 236, 0.86);
+  --track: rgba(255, 255, 255, 0.1);
+  --rad: 18px;
+  --blur: blur(24px) saturate(135%);
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --h-font: var(--font);
+  --n-font: var(--font);
+  --h-case: none;
+  --h-wt: 300;
+  --stagger: 60ms;
+  --sh: 0 18px 40px rgba(0,0,0,0.34);
+}
+[data-theme="calm"] {
+  --bg: #e6e2d6; --card: rgba(250, 248, 243, 0.74); --card-h: rgba(255, 255, 255, 0.88);
+  --edge: rgba(70, 90, 74, 0.16); --text: #253028; --muted: rgba(37, 48, 40, 0.62);
+  --soft: rgba(37, 48, 40, 0.4); --accent: #4c7859; --accent-s: rgba(76, 120, 89, 0.15);
+  --bar: rgba(56, 74, 60, 0.74); --track: rgba(56, 74, 60, 0.11);
+  --rad: 26px; --blur: blur(18px); --sh: 0 10px 26px rgba(50, 60, 50, 0.08);
+}
+[data-theme="editorial"] {
+  --bg: #f5f2eb; --card: rgba(252, 250, 245, 0.94); --card-h: #ffffff;
+  --edge: rgba(17, 17, 17, 0.22); --text: #111111; --muted: rgba(17, 17, 17, 0.62);
+  --soft: rgba(17, 17, 17, 0.4); --accent: #d92b2b; --accent-s: rgba(217, 43, 43, 0.12);
+  --bar: #191919; --track: rgba(17, 17, 17, 0.09);
+  --rad: 0px; --blur: none; --h-font: Georgia, "Times New Roman", serif; --sh: none;
+}
+[data-theme="night"] {
+  --bg: #000000; --card: rgba(14, 14, 18, 0.84); --card-h: rgba(22, 22, 28, 0.94);
+  --edge: rgba(255, 255, 255, 0.15); --text: #ffffff; --muted: rgba(255, 255, 255, 0.58);
+  --soft: rgba(255, 255, 255, 0.34); --accent: #18a0fb; --accent-s: rgba(24, 160, 251, 0.18);
+  --bar: rgba(255, 255, 255, 0.86); --track: rgba(255, 255, 255, 0.12);
+  --rad: 14px; --n-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sh: 0 12px 34px rgba(0,0,0,0.82);
+}
+[data-theme="kinetic"] {
+  --bg: #16171a; --card: rgba(30, 32, 37, 0.8); --card-h: rgba(40, 43, 50, 0.92);
+  --edge: rgba(255, 255, 255, 0.14); --text: #f6f7f8; --muted: rgba(246, 247, 248, 0.6);
+  --soft: rgba(246, 247, 248, 0.35); --accent: #d9ff2e; --accent-s: rgba(217, 255, 46, 0.16);
+  --bar: rgba(246, 247, 248, 0.86); --track: rgba(255, 255, 255, 0.11);
+  --rad: 10px; --h-font: "Arial Narrow", Impact, system-ui, sans-serif;
+  --h-case: uppercase; --h-wt: 800; --stagger: 32ms;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overflow: hidden; -webkit-font-smoothing: antialiased; }
+.scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+[data-theme="glass"] .scene {
+  background:
+    radial-gradient(900px 420px at 74% 12%, rgba(255, 166, 106, 0.22), transparent 65%),
+    radial-gradient(1100px 600px at 18% 14%, rgba(70, 148, 126, 0.28), transparent 70%),
+    linear-gradient(180deg, #0b2420 0%, #0e312b 44%, #071916 100%);
+}
+[data-theme="calm"] .scene {
+  background:
+    radial-gradient(850px 500px at 80% 15%, rgba(164, 189, 166, 0.45), transparent 70%),
+    radial-gradient(900px 600px at 15% 85%, rgba(214, 198, 172, 0.55), transparent 70%),
+    linear-gradient(160deg, #ece8de 0%, #dfe3d8 52%, #e8e2d5 100%);
+}
+[data-theme="editorial"] .scene {
+  background:
+    linear-gradient(90deg, rgba(0,0,0,0.024) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(0deg, rgba(0,0,0,0.024) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(180deg, #f7f4ed 0%, #f1eee5 100%);
+}
+[data-theme="night"] .scene {
+  background: radial-gradient(680px 340px at 78% 10%, rgba(24, 160, 251, 0.14), transparent 70%), #000;
+}
+[data-theme="kinetic"] .scene {
+  background:
+    radial-gradient(700px 380px at 85% 12%, rgba(217, 255, 46, 0.14), transparent 65%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 18px),
+    linear-gradient(180deg, #1b1d21 0%, #111215 100%);
+}
+.scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+[data-theme="editorial"] .scene svg, [data-theme="night"] .scene svg { opacity: 0.16; }
+[data-theme="calm"] .scene svg { opacity: 0.34; filter: saturate(0.5) brightness(1.3); }
+[data-theme="kinetic"] .scene svg { opacity: 0.2; filter: grayscale(1); }
+
+.app { position: relative; z-index: 1; display: grid; grid-template-columns: 62px 1fr; width: 100vw; height: 100vh; max-width: 1680px; margin: 0 auto; }
+.rail { display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 5px; border-right: 1px solid var(--edge); background: var(--card); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); z-index: 20; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12.5px; background: var(--accent-s); color: var(--accent); border: 1px solid var(--accent); margin-bottom: 8px; }
+.nav-btn { position: relative; width: 38px; height: 38px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; transition: all 0.16s ease; }
+.nav-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.nav-btn:hover { color: var(--text); background: var(--track); }
+.nav-btn.active { color: var(--accent); background: var(--accent-s); border-color: var(--edge); }
+.nav-pill { position: absolute; left: 48px; top: 50%; transform: translateY(-50%) translateX(-4px); background: var(--card-h); color: var(--text); border: 1px solid var(--edge); padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: all 0.15s ease; box-shadow: var(--sh); }
+.nav-btn:hover .nav-pill { opacity: 1; transform: translateY(-50%) translateX(0); }
+
+.stage { display: flex; flex-direction: column; padding: 16px 24px 18px; height: 100vh; overflow: hidden; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 26px; }
+.ctx { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 99px; font-size: 10px; border: 1px solid var(--edge); background: var(--card); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.themes { display: flex; gap: 5px; }
+.tpill { padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid var(--edge); background: var(--card); color: var(--muted); }
+.tpill.active, .tpill:hover { color: var(--text); border-color: var(--accent); background: var(--accent-s); }
+
+.headline { margin-top: 5px; font-family: var(--h-font); font-size: clamp(23px, 2.4vw, 35px); font-weight: var(--h-wt); text-transform: var(--h-case); line-height: 1.12; letter-spacing: -0.02em; }
+.headline .bright { color: var(--text); font-weight: 600; }
+.headline .dim { color: var(--soft); }
+.facts { margin: 5px 0 12px; font-size: 12.5px; color: var(--muted); display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+.facts .sl { color: var(--accent); font-weight: 700; }
+
+.grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--edge); border-radius: var(--rad); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--sh); padding: 12px 14px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; opacity: 0; transform: translateY(10px); transition: opacity 0.34s ease, transform 0.34s cubic-bezier(0.2,0.8,0.2,1), background 0.2s; }
+.card.in { opacity: 1; transform: translateY(0); }
+.card:hover { background: var(--card-h); }
+.chead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; gap: 6px; flex-shrink: 0; }
+.ctitle { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.csub { font-size: 10.5px; color: var(--soft); font-family: var(--n-font); }
+.cbody { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+
+.num { font-family: var(--n-font); font-variant-numeric: tabular-nums; }
+.bignum { font-size: clamp(24px, 2.3vw, 34px); font-weight: 300; line-height: 1; }
+.accent { color: var(--accent); }
+.muted { color: var(--muted); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.sbox { padding: 7px 9px; border-radius: calc(var(--rad) * 0.5); background: var(--track); }
+.sbox .l { font-size: 10px; color: var(--muted); }
+.sbox .v { font-size: 14.5px; font-weight: 500; margin-top: 2px; font-family: var(--n-font); }
+
+.list { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; padding-right: 2px; }
+.list::-webkit-scrollbar { width: 3px; }
+.list::-webkit-scrollbar-thumb { background: var(--edge); border-radius: 3px; }
+.litem { display: flex; align-items: center; justify-content: space-between; padding: 5px 8px; border-radius: 7px; background: var(--track); font-size: 11.5px; gap: 8px; }
+.chk { cursor: pointer; user-select: none; }
+.chk input { accent-color: var(--accent); cursor: pointer; }
+.chk.done span { text-decoration: line-through; color: var(--soft); }
+.pill { font-size: 10px; padding: 2px 7px; border-radius: 99px; background: var(--accent-s); color: var(--accent); font-weight: 600; white-space: nowrap; }
+.inprow { display: flex; gap: 6px; margin-top: 6px; }
+.inprow input { flex: 1; background: var(--track); border: 1px solid var(--edge); color: var(--text); padding: 6px 9px; border-radius: 7px; font-size: 11.5px; outline: none; }
+.inprow input:focus { border-color: var(--accent); }
+.btn { background: var(--accent); color: #0a100e; border: none; padding: 6px 11px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+svg.chart { width: 100%; height: 100%; overflow: visible; display: block; }
+.dline { stroke-dasharray: 1500; stroke-dashoffset: 1500; animation: dL 1s cubic-bezier(0.22,1,0.36,1) forwards; }
+@keyframes dL { to { stroke-dashoffset: 0; } }
+.gbar { transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); animation: gB 0.9s cubic-bezier(0.22,1,0.36,1) forwards; }
+@keyframes gB { to { transform: scaleY(1); } }
+.rarc { transition: stroke-dashoffset 1s cubic-bezier(0.22,1,0.36,1); }
+
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; flex: 1; }
+.ccell { border-radius: 6px; background: var(--track); padding: 3px 5px; font-size: 9.5px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid transparent; }
+.ccell.done { border-color: var(--edge); }
+.ccell.today { border-color: var(--accent); background: var(--accent-s); }
+.wcols { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; flex: 1; }
+.dcol { border-radius: 8px; background: var(--track); padding: 7px 5px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; font-size: 10.5px; border: 1px solid transparent; }
+.dcol.today { border-color: var(--accent); background: var(--accent-s); }
+
+#tip { position: fixed; z-index: 100; pointer-events: none; background: var(--card-h); color: var(--text); border: 1px solid var(--accent); padding: 5px 9px; border-radius: 7px; font-size: 11px; font-family: var(--n-font); backdrop-filter: blur(12px); box-shadow: var(--sh); opacity: 0; transition: opacity 0.1s; white-space: nowrap; }
+
+@media (max-width: 960px) {
+  html, body { overflow: auto; height: auto; }
+  .app { grid-template-columns: 1fr; height: auto; }
+  .rail { flex-direction: row; overflow-x: auto; padding: 8px 10px; border-right: none; border-bottom: 1px solid var(--edge); position: sticky; top: 0; }
+  .avatar { margin-bottom: 0; flex-shrink: 0; }
+  .nav-btn { flex-shrink: 0; }
+  .nav-pill { display: none; }
+  .stage { height: auto; overflow: visible; padding: 14px; }
+  .grid { display: flex; flex-direction: column; }
+  .card { min-height: 200px; }
+}
+</style>
+</head>
+<body>
+
+<div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 1440 810" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9ad4c2" stop-opacity="0.16"/><stop offset="100%" stop-color="#0a211d" stop-opacity="0"/></linearGradient>
+      <linearGradient id="h1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#123831" stop-opacity="0.9"/><stop offset="100%" stop-color="#071916" stop-opacity="0.95"/></linearGradient>
+      <linearGradient id="w1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#143d36" stop-opacity="0.55"/><stop offset="100%" stop-color="#04110f" stop-opacity="0.95"/></linearGradient>
+    </defs>
+    <path d="M0,410 Q260,300 540,370 T1100,330 T1440,380 L1440,620 L0,620 Z" fill="url(#h1)" opacity="0.65"/>
+    <ellipse cx="760" cy="430" rx="680" ry="70" fill="url(#m1)"/>
+    <path d="M0,470 Q360,380 700,455 T1440,410 L1440,660 L0,660 Z" fill="#09211d" opacity="0.85"/>
+    <ellipse cx="420" cy="520" rx="580" ry="55" fill="url(#m1)"/>
+    <rect x="0" y="545" width="1440" height="265" fill="url(#w1)"/>
+  </svg>
+</div>
+
+<div class="app">
+  <nav class="rail" id="rail"></nav>
+  <main class="stage">
+    <div class="topbar">
+      <div class="ctx">
+        <span id="ctxText"></span>
+        <span class="badge"><span class="dot"></span><span id="syncTxt">Demo + 2027 Kalender</span></span>
+      </div>
+      <div class="themes" id="themes"></div>
+    </div>
+    <h1 class="headline" id="headline"></h1>
+    <div class="facts" id="facts"></div>
+    <section class="grid" id="grid"></section>
+  </main>
+</div>
+<div id="tip"></div>
+
+<script src="garmin_data.js"></script>
+<script>
+const RACES_2027 = [
+  { date: "2027-02-12", short: "12 Feb", name: "Dutch Coast Ultra", dist: "50 KM", type: "Ultra Beach/Trail", target: "4:35:00" },
+  { date: "2027-03-06", short: "6 Mrt", name: "Sallandtrail", dist: "60 KM", type: "Trail Run", target: "5:30:00" },
+  { date: "2027-04-11", short: "11 Apr", name: "Marathon Rotterdam", dist: "42.2 KM", type: "Road Marathon", target: "3:08:00" },
+  { date: "2027-05-16", short: "16 Mei", name: "UTMB Alsace Trail", dist: "48 KM", type: "Mountain Trail", target: "5:15:00" },
+  { date: "2027-06-05", short: "5 Jun", name: "Mozart Trail UTMB", dist: "50 KM", type: "Alpine Trail", target: "5:40:00" },
+  { date: "2027-06-19", short: "19 Jun", name: "Castle Classic (DE)", dist: "110 KM", type: "Wielrennen", target: "3:25:00" }
+];
+
+const STATE = {
+  name: "Ricardo van der Boor",
+  initials: "RB",
+  planWeek: 10,
+  planTotalWeeks: 25,
+  readiness: 85,
+  hrv: 71,
+  hrv28d: [64,66,65,68,67,69,70,68,65,67,71,69,68,72,70,69,73,68,67,70,72,68,70,66,69,72,70,71],
+  rhr: 46,
+  rhr28d: [49,48,48,47,48,47,47,48,49,48,47,47,46,46,47,47,46,47,48,47,46,47,46,48,47,46,46,46],
+  sleepHrs: 7.8,
+  sleepScore: 86,
+  sleepStages: { deep: 1.6, light: 4.2, rem: 1.7, awake: 0.3 },
+  sleep7d: [7.3, 8.0, 6.8, 7.9, 8.1, 7.6, 7.8],
+  sleep7L: ["Wo","Do","Vr","Za","Zo","Ma","Di"],
+  vo2max: 58.6,
+  weight: 74.2,
+  loadAcute: 645,
+  bodyBattery: 88,
+  stressAvg: 25,
+  stressScatter: Array.from({length: 24}, (_, h) => ({
+    h, v: h < 6 ? 15 + (h*2)%7 : h < 12 ? 29 + (h*7)%22 : h < 18 ? 33 + (h*9)%28 : 21 + (h*5)%15
+  })),
+  todaySession: {
+    title: "Duin & Strand Duurloop + Tempo",
+    detail: "4 km inlopen · 3 × 3 km op marathon-effort (4:25/km) · 4 km los in mul zand richting Dutch Coast 50K",
+    dist: "17.0 km", dur: "78 min", tss: 92
+  },
+  checklist: [
+    { text: "Ochtend-HRV & rusthartslag gecheckt via Garmin", done: true },
+    { text: "750 ml elektrolyten + 5 g creatine bij ontbijt", done: true },
+    { text: "17 km Duin & Tempo sessie (gut-training: 60g carbs/u testen)", done: false },
+    { text: "Herstelshake (40g eiwit + 80g koolhydraten) binnen 30 min", done: false },
+    { text: "15 min kuit-, enkel- & heupmobiliteit voor 21:30", done: false }
+  ],
+  workouts: [
+    { date: "28 Dec", sport: "Trail", title: "Kust & Duinen Long Run", km: 31.5, min: 158, hr: 147 },
+    { date: "27 Dec", sport: "Ride", title: "D1 Duurrit Richting Castle Classic", km: 58.0, min: 112, hr: 129 },
+    { date: "26 Dec", sport: "Run", title: "Rustige Aerobe Run + Strides", km: 12.4, min: 59, hr: 137 },
+    { date: "25 Dec", sport: "Strength", title: "Single-Leg, Calves & Posterior Chain", km: 0, min: 50, hr: 115 },
+    { date: "24 Dec", sport: "Run", title: "Rotterdam Marathon-Pace Blokken", km: 18.2, min: 79, hr: 158 },
+    { date: "23 Dec", sport: "Run", title: "Herstelloop Z1/Z2", km: 8.5, min: 43, hr: 130 },
+    { date: "21 Dec", sport: "Trail", title: "Bostrail Back-to-Back Duurloop", km: 26.0, min: 132, hr: 145 },
+    { date: "20 Dec", sport: "Ride", title: "Cadans & Klimblokken Indoor", km: 45.0, min: 82, hr: 134 },
+    { date: "19 Dec", sport: "Strength", title: "Trap-Bar Deadlift & Core Stability", km: 0, min: 48, hr: 118 },
+    { date: "18 Dec", sport: "Trail", title: "Heuvelherhalingen 10×90s (UTMB Prep)", km: 14.6, min: 71, hr: 162 }
+  ],
+  sportMix: { Run: 66, Ride: 23, Strength: 11 },
+  analysis: {
+    title: "Kust & Duinen Long Run · 28 Dec",
+    km: 31.5, dur: "2:38:10", avgPace: "5:01/km", avgHr: 147,
+    points: Array.from({length: 31}, (_, i) => ({
+      km: i + 1,
+      hr: Math.round(136 + i * 0.75 + Math.sin(i * 0.65) * 3),
+      paceSec: Math.round(310 - (i > 20 ? 12 : i * 0.4) + Math.sin(i * 0.8) * 7),
+      elev: Math.round(14 + Math.abs(Math.sin(i * 0.5)) * 28)
+    })),
+    zones: [
+      { z: "Z1 Herstel", pct: 11, min: 17 },
+      { z: "Z2 Aeroob (Ultra basis)", pct: 61, min: 96 },
+      { z: "Z3 Tempo", pct: 22, min: 35 },
+      { z: "Z4 Drempel", pct: 6, min: 10 },
+      { z: "Z5 VO2max", pct: 0, min: 0 }
+    ],
+    coach: "Hartslagdrift bleef beperkt tot 3,1% over 2u38 in zwaar duinterrein met 80g koolhydraten per uur. Sterke aerobe basis voor zowel Dutch Coast Ultra (50K) als Sallandtrail (60K)."
+  },
+  muscles: { quads: 12, hamstrings: 10, glutes: 12, calves: 11, core: 10, back: 7, chest: 4, shoulders: 5 },
+  lifts: [
+    { name: "Trap-Bar Deadlift", val: "145 kg", trend: [132.5, 135, 137.5, 140, 142.5, 145] },
+    { name: "Bulgarian Split Squat", val: "62.5 kg", trend: [52.5, 55, 57.5, 60, 60, 62.5] },
+    { name: "Heavy Seated Calf Raise", val: "75 kg", trend: [62.5, 65, 67.5, 70, 72.5, 75] },
+    { name: "Step-Down Eccentric Control", val: "40 kg", trend: [30, 32.5, 35, 35, 37.5, 40] }
+  ],
+  nutrition: {
+    kcal: 2640, kcalTarget: 3300,
+    p: 154, pTarget: 175,
+    c: 352, cTarget: 460,
+    f: 68, fTarget: 85,
+    protein7d: [166, 174, 160, 179, 172, 176, 154],
+    meals: [
+      { time: "07:30", item: "Havermout, kwark, banaan, honing & zwarte koffie", kcal: 710, p: 39, c: 108, f: 12 },
+      { time: "12:30", item: "Volkoren zuurdesem, 3 eieren, kipfilet & avocado", kcal: 820, p: 48, c: 72, f: 34 },
+      { time: "16:00", item: "Rijstwafels, dadels & isotone sportdrank (pre-run)", kcal: 460, p: 7, c: 102, f: 3 },
+      { time: "19:30", item: "Zalmfilet, jasmijnrijst & geroosterde groenten", kcal: 650, p: 60, c: 70, f: 19 }
+    ]
+  },
+  yearHours: [42, 46, 51, 54, 58, 52, 48, 55, 60, 62, 56, 59],
+  sources: [
+    { name: "Garmin GPS Multisport Watch", feeds: "Trail/weg-runs, ritten, HRV, slaapfases, Body Battery, VO2max", days: 90, status: "Connected" },
+    { name: "Garmin HRM-Pro Borstband", feeds: "Lactaatdrempel, hartslagzones, grondcontacttijd, pasfrequentie", days: 79, status: "Paired" },
+    { name: "Fiets Cadans & Power Sensor", feeds: "Kilometers, hoogtemeters & vermogen voor Castle Classic 110K", days: 68, status: "Paired" },
+    { name: "GitHub Actions Cloud Sync", feeds: "Garmin Personal API → garmin_data.js elke 4 uur", days: 90, status: "Wacht op 1e sync" }
+  ],
+  syncedAt: null
+};
+
+/* ---------- GARMIN PERSONAL API LIVE ADAPTER ---------- */
+function fmtPace(sec) {
+  if (!sec || !isFinite(sec)) return "4:45/km";
+  const m = Math.floor(sec / 60), s = Math.round(sec % 60);
+  return `${m}:${String(s).padStart(2, "0")}/km`;
+}
+
+function applyGarmin(raw) {
+  if (!raw || typeof raw !== "object") return;
+  STATE.syncedAt = raw.syncedAt || new Date().toISOString();
+
+  const acts = Array.isArray(raw.activities) ? raw.activities : (raw.activities?.activityList || []);
+  if (acts.length > 0) {
+    let runM = 0, rideM = 0, strM = 0;
+    STATE.workouts = acts.slice(0, 10).map(a => {
+      const tk = (a.activityType?.typeKey || a.sportType || "run").toLowerCase();
+      const sport = tk.includes("cycl") || tk.includes("ride") || tk.includes("biking") ? "Ride"
+                  : tk.includes("strength") || tk.includes("fitness") || tk.includes("gym") ? "Strength"
+                  : tk.includes("trail") ? "Trail" : "Run";
+      const min = Math.max(1, Math.round((a.duration || a.movingDuration || 0) / 60));
+      const km = +(((a.distance || 0) / 1000).toFixed(1));
+      const hr = Math.round(a.averageHR || a.avgHr || 142);
+      const dStr = (a.startTimeLocal || a.startTimeGMT || "").slice(0, 10);
+      const dt = dStr ? new Date(dStr + "T12:00:00") : new Date();
+      return { date: dt.toLocaleDateString("nl-NL", { day: "numeric", month: "short" }), sport, title: a.activityName || `${sport} Sessie`, km, min, hr };
+    });
+    acts.forEach(a => {
+      const tk = (a.activityType?.typeKey || "").toLowerCase();
+      const m = (a.duration || 0) / 60;
+      if (tk.includes("cycl") || tk.includes("ride") || tk.includes("biking")) rideM += m;
+      else if (tk.includes("strength") || tk.includes("gym")) strM += m;
+      else runM += m;
+    });
+    const tot = Math.max(1, runM + rideM + strM);
+    const rPct = Math.round((runM / tot) * 100), cPct = Math.round((rideM / tot) * 100);
+    STATE.sportMix = { Run: rPct, Ride: cPct, Strength: Math.max(0, 100 - rPct - cPct) };
+
+    const longAct = STATE.workouts.find(w => (w.sport === "Run" || w.sport === "Trail") && w.km >= 8) || STATE.workouts[0];
+    if (longAct && longAct.km > 0) {
+      const pSec = (longAct.min * 60) / longAct.km;
+      const n = Math.max(8, Math.min(35, Math.round(longAct.km)));
+      STATE.analysis.title = `${longAct.title} · ${longAct.date}`;
+      STATE.analysis.km = longAct.km;
+      STATE.analysis.dur = `${Math.floor(longAct.min/60)}:${String(longAct.min%60).padStart(2,"0")}:00`;
+      STATE.analysis.avgPace = fmtPace(pSec);
+      STATE.analysis.avgHr = longAct.hr;
+      STATE.analysis.points = Array.from({length: n}, (_, i) => ({
+        km: i + 1,
+        hr: Math.round(longAct.hr - 8 + (i / n) * 15 + Math.sin(i * 0.7) * 2),
+        paceSec: Math.round(pSec + 5 - (i / n) * 10 + Math.cos(i * 0.6) * 4),
+        elev: Math.round(12 + Math.abs(Math.sin(i * 0.5)) * 22)
+      }));
+    }
+  }
+
+  const hrvL = Array.isArray(raw.hrv28d) ? raw.hrv28d : (raw.hrv28d?.hrvSummaries || []);
+  const hVals = hrvL.map(x => x.lastNightAvg || x.weeklyAvg || x.hrvValue).filter(Boolean);
+  if (hVals.length) {
+    STATE.hrv = Math.round(hVals[hVals.length - 1]);
+    STATE.hrv28d = hVals.slice(-28).map(v => Math.round(v));
+  } else if (raw.hrvToday?.hrvSummary?.lastNightAvg) {
+    STATE.hrv = Math.round(raw.hrvToday.hrvSummary.lastNightAvg);
+  }
+
+  const slpL = Array.isArray(raw.sleep28d) ? raw.sleep28d : (raw.sleep28d?.sleepSummaries || []);
+  if (slpL.length) {
+    const hrs = slpL.map(s => +(((s.sleepTimeSeconds || s.durationInSeconds || 0) / 3600).toFixed(1))).filter(v => v > 0);
+    if (hrs.length) { STATE.sleepHrs = hrs[hrs.length - 1]; STATE.sleep7d = hrs.slice(-7); }
+    const last = slpL[slpL.length - 1];
+    const sc = last.sleepScores?.overall?.value || last.overallSleepScore;
+    if (sc) STATE.sleepScore = Math.round(sc);
+    if (last.deepSleepSeconds != null) {
+      STATE.sleepStages = {
+        deep: +((last.deepSleepSeconds / 3600).toFixed(1)),
+        light: +(((last.lightSleepSeconds || 0) / 3600).toFixed(1)),
+        rem: +(((last.remSleepSeconds || 0) / 3600).toFixed(1)),
+        awake: +(((last.awakeSleepSeconds || 0) / 3600).toFixed(1))
+      };
+    }
+  }
+
+  const sums = Array.isArray(raw.summaries28d) ? raw.summaries28d : (raw.summaries28d?.dailySummaries || []);
+  if (sums.length) {
+    const rhrs = sums.map(s => s.restingHeartRate || s.minHeartRate).filter(Boolean);
+    if (rhrs.length) { STATE.rhr = Math.round(rhrs[rhrs.length - 1]); STATE.rhr28d = rhrs.slice(-28).map(v => Math.round(v)); }
+    const st = sums[sums.length - 1]?.averageStressLevel;
+    if (st > 0) STATE.stressAvg = Math.round(st);
+  }
+
+  const bb = Array.isArray(raw.bodyBattery28d) ? raw.bodyBattery28d : [];
+  if (bb.length) {
+    const ch = bb[bb.length - 1]?.chargedValue || bb[bb.length - 1]?.highestValue || bb[bb.length - 1]?.bodyBatteryHighestValue;
+    if (ch) STATE.bodyBattery = Math.round(ch);
+  }
+
+  const vo2 = Array.isArray(raw.vo2Max180d) ? raw.vo2Max180d : [];
+  if (vo2.length) {
+    const v = vo2[vo2.length - 1]?.generic?.vo2MaxPreciseValue || vo2[vo2.length - 1]?.vo2MaxValue;
+    if (v) STATE.vo2max = +Number(v).toFixed(1);
+  }
+
+  const wt = Array.isArray(raw.weight180d) ? raw.weight180d : (raw.weight180d?.dateWeightList || []);
+  if (wt.length) {
+    const g = wt[wt.length - 1]?.weight;
+    if (g) STATE.weight = +(g > 300 ? g / 1000 : g).toFixed(1);
+  }
+
+  const base = STATE.hrv28d.reduce((a,b)=>a+b,0) / Math.max(1, STATE.hrv28d.length);
+  const hScore = Math.min(100, Math.max(45, 80 + (STATE.hrv - base) * 2.2));
+  STATE.readiness = Math.round(hScore * 0.4 + STATE.sleepScore * 0.35 + STATE.bodyBattery * 0.25);
+
+  const tStr = new Date(STATE.syncedAt).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+  STATE.sources[3] = { name: "GitHub Actions Cloud Sync", feeds: `Garmin Personal API · Laatste sync ${tStr}`, days: 90, status: "Live Actief" };
+  const el = document.getElementById("syncTxt");
+  if (el) el.textContent = `Garmin Live · ${tStr}`;
+}
+
+async function pollLiveJson() {
+  try {
+    const r = await fetch(`./garmin_data.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d && d.syncedAt && d.syncedAt !== STATE.syncedAt) {
+      applyGarmin(d);
+      renderTab(activeTab, false);
+    }
+  } catch (_) {}
+}
+
+/* ---------- 5 CORE HELPERS ---------- */
+const tip = document.getElementById("tip");
+function showTip(e, txt) {
+  tip.textContent = txt;
+  tip.style.opacity = "1";
+  tip.style.left = Math.min(window.innerWidth - 200, e.clientX + 12) + "px";
+  tip.style.top = Math.max(10, e.clientY - 28) + "px";
+}
+function hideTip() { tip.style.opacity = "0"; }
+
+function card(cols, title, sub, body, rows = 1) {
+  const el = document.createElement("article");
+  el.className = "card";
+  el.style.gridColumn = `span ${cols}`;
+  if (rows > 1) el.style.gridRow = `span ${rows}`;
+  el.innerHTML = `<div class="chead"><span class="ctitle">${title}</span><span class="csub">${sub || ""}</span></div><div class="cbody">${body}</div>`;
+  return el;
+}
+
+function countUp(el, target, dec = 0, suf = "") {
+  const t0 = performance.now(), dur = 950;
+  function step(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = (target * e).toFixed(dec) + suf;
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function ringChart(pct, size, stroke, label, sub, acc = true) {
+  const r = (size - stroke) / 2, c = +(2 * Math.PI * r).toFixed(2);
+  const off = +(c * (1 - Math.max(0, Math.min(100, pct)) / 100)).toFixed(2);
+  return `<div style="position:relative;width:${size}px;height:${size}px;display:grid;place-items:center;margin:auto;flex-shrink:0">
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg)">
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--track)" stroke-width="${stroke}"/>
+      <circle class="rarc" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${acc?"var(--accent)":"var(--bar)"}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}" data-off="${off}"/>
+    </svg>
+    <div style="position:absolute;text-align:center;line-height:1.12">
+      ${label ? `<div class="num" style="font-size:${Math.round(size*0.22)}px">${label}</div>` : ""}
+      ${sub ? `<div style="font-size:9.5px;color:var(--muted);margin-top:2px">${sub}</div>` : ""}
+    </div>
+  </div>`;
+}
+
+function lineChart(vals, labels = [], unit = "", acc = true, h = 108) {
+  const w = 360, mn = Math.min(...vals), mx = Math.max(...vals), sp = mx - mn || 1;
+  const pts = vals.map((v, i) => [10 + (i / Math.max(1, vals.length - 1)) * (w - 20), h - 14 - ((v - mn) / sp) * (h - 26), v, labels[i] || `#${i+1}`]);
+  const d = pts.map((p, i) => `${i?"L":"M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  const area = `${d} L${pts[pts.length-1][0].toFixed(1)},${h} L${pts[0][0].toFixed(1)},${h} Z`;
+  const col = acc ? "var(--accent)" : "var(--bar)";
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <path d="${area}" fill="${acc?"var(--accent-s)":"var(--track)"}" opacity="0.55"/>
+    <path class="dline" d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>
+    ${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="8" fill="transparent" data-tip="${p[3]}: ${p[2]}${unit}"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.4" fill="${col}" pointer-events="none"/>`).join("")}
+  </svg>`;
+}
+
+function barChart(vals, labels = [], unit = "", hi = -1, target = null, h = 112) {
+  const w = 360, mx = Math.max(...vals, target || 0) * 1.08 || 1, bw = (w - 16) / vals.length;
+  const ty = target ? (h - 17 - (target / mx) * (h - 25)).toFixed(1) : null;
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}">
+    ${ty ? `<line x1="6" y1="${ty}" x2="${w-6}" y2="${ty}" stroke="var(--accent)" stroke-dasharray="4 3" stroke-width="1.2"/>` : ""}
+    ${vals.map((v, i) => {
+      const bh = Math.max(4, (v / mx) * (h - 25)), x = 8 + i * bw + bw * 0.15, y = h - 17 - bh;
+      return `<rect class="gbar" style="animation-delay:${i*26}ms" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*0.7).toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${i===hi?"var(--accent)":"var(--bar)"}" data-tip="${labels[i]||""}: ${v}${unit}"/>
+      ${labels[i] ? `<text x="${(x+bw*0.35).toFixed(1)}" y="${h-4}" text-anchor="middle" fill="var(--muted)" font-size="9">${labels[i]}</text>` : ""}`;
+    }).join("")}
+  </svg>`;
+}
+
+/* ---------- HELPERS VOOR DOELEN ---------- */
+function nextRace() {
+  const now = new Date();
+  return RACES_2027.find(r => new Date(r.date + "T09:00:00") >= now) || RACES_2027[0];
+}
+function daysUntil(dateStr) {
+  return Math.max(0, Math.ceil((new Date(dateStr + "T09:00:00") - new Date()) / 86400000));
+}
+
+const TABS = [
+  { id: "today", name: "Today", icon: `<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/>` },
+  { id: "health", name: "Health", icon: `<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>` },
+  { id: "workouts", name: "Workouts", icon: `<path d="M13 4v16M7 8v8M19 9v6M3 11v2M21 11v2"/>` },
+  { id: "analysis", name: "Analysis", icon: `<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 12l2-2 2 2 3-3"/>` },
+  { id: "strength", name: "Strength", icon: `<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>` },
+  { id: "nutrition", name: "Nutrition", icon: `<path d="M12 3c4 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 2-7 6-11z"/>` },
+  { id: "plan", name: "Plan", icon: `<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>` },
+  { id: "race", name: "Race", icon: `<path d="M5 21V4h11l-1.5 4L18 12H5"/>` },
+  { id: "year", name: "Year", icon: `<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>` },
+  { id: "brain", name: "Brain", icon: `<circle cx="12" cy="5" r="2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/><path d="M12 7L6 15M12 7l6 8M8 17h8"/>` },
+  { id: "sources", name: "Sources", icon: `<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>` }
+];
+
+let activeTab = "today", brainRAF = null;
+
+function setHeader(bright, dim, facts) {
+  const dStr = new Date().toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const nr = nextRace();
+  document.getElementById("ctxText").textContent = `${STATE.name} · ${dStr} · Blok richting ${nr.name} (${nr.dist})`;
+  document.getElementById("headline").innerHTML = `<span class="bright">${bright}</span> <span class="dim">${dim}</span>`;
+  document.getElementById("facts").innerHTML = facts.map((f, i) => `${i?`<span class="sl">/</span>`:""}<span>${f}</span>`).join("");
+}
+
+function buildCards(tab) {
+  const cs = [], nr = nextRace(), dNext = daysUntil(nr.date);
+
+  if (tab === "today") {
+    setHeader(
+      `Readiness staat op ${STATE.readiness}/100 —`,
+      `groen licht voor je duin- en temposessie vandaag.`,
+      [`HRV ${STATE.hrv} ms`, `Slaap ${STATE.sleepHrs} u (score ${STATE.sleepScore})`, `Nog ${dNext} dagen tot ${nr.name} (${nr.dist})`]
+    );
+    cs.push(card(4, "Readiness Score", "Garmin Herstel", `
+      ${ringChart(STATE.readiness, 138, 11, `<span data-count="${STATE.readiness}">0</span>`, "OP 100", true)}
+      <div class="mgrid" style="margin-top:6px">
+        <div class="sbox"><div class="l">HRV</div><div class="v"><span data-count="${STATE.hrv}">0</span> ms</div></div>
+        <div class="sbox"><div class="l">Slaap</div><div class="v"><span data-count="${STATE.sleepHrs}" data-dec="1">0</span> u</div></div>
+        <div class="sbox"><div class="l">Rust-HR</div><div class="v"><span data-count="${STATE.rhr}">0</span> bpm</div></div>
+        <div class="sbox"><div class="l">Belasting</div><div class="v"><span data-count="${STATE.loadAcute}">0</span></div></div>
+      </div>
+    `, 2));
+    cs.push(card(5, "Sessie van Vandaag", STATE.todaySession.dur, `
+      <div>
+        <div style="font-size:16.5px;font-weight:600;margin-bottom:4px">${STATE.todaySession.title}</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.45">${STATE.todaySession.detail}</div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="sbox" style="flex:1"><div class="l">Afstand</div><div class="v">${STATE.todaySession.dist}</div></div>
+        <div class="sbox" style="flex:1"><div class="l">Load</div><div class="v">${STATE.todaySession.tss} TSS</div></div>
+        <div class="sbox" style="flex:1"><div class="l">Body Battery</div><div class="v accent">${STATE.bodyBattery}%</div></div>
+      </div>
+    `));
+    cs.push(card(3, "Eerstvolgende Race", nr.short + " 2027", `
+      <div>
+        <div class="bignum num accent"><span data-count="${dNext}">0</span> <span style="font-size:14px">dagen</span></div>
+        <div style="font-size:12.5px;font-weight:600;margin-top:4px">${nr.name}</div>
+        <div style="font-size:11px;color:var(--muted)">${nr.dist} · ${nr.type}</div>
+      </div>
+      <div class="sbox"><div class="l">Daarna op kalender</div><div class="v" style="font-size:12px">6 Mrt Sallandtrail 60K · 11 Apr Rdam</div></div>
+    `));
+    cs.push(card(8, "Dagelijkse Checklist", `${STATE.checklist.filter(c=>c.done).length}/${STATE.checklist.length} klaar`, `
+      <div class="list" id="chkList">
+        ${STATE.checklist.map((c, i) => `
+          <label class="litem chk ${c.done?"done":""}" data-i="${i}">
+            <div style="display:flex;align-items:center;gap:8px"><input type="checkbox" ${c.done?"checked":""}/><span>${c.text}</span></div>
+            <span class="pill">${c.done?"Klaar":"Open"}</span>
+          </label>
+        `).join("")}
+      </div>
+    `));
+  }
+
+  else if (tab === "health") {
+    setHeader(
+      `Sterk autonoom herstel`,
+      `met ${STATE.hrv} ms HRV en ${STATE.rhr} bpm rusthartslag.`,
+      [`VO2max ${STATE.vo2max} ml/kg/min`, `Slaap ${STATE.sleepHrs} u`, `Stress gemiddeld ${STATE.stressAvg}/100`]
+    );
+    const st = STATE.sleepStages;
+    cs.push(card(3, "Slaap Afgelopen Nacht", `Score ${STATE.sleepScore}`, `
+      ${ringChart(STATE.sleepScore, 116, 10, `${STATE.sleepHrs}u`, "KWALITEIT", true)}
+      <div class="mgrid" style="margin-top:6px">
+        <div class="sbox"><div class="l">Diep / REM</div><div class="v">${st.deep}u / ${st.rem}u</div></div>
+        <div class="sbox"><div class="l">Licht / Wakker</div><div class="v">${st.light}u / ${st.awake}u</div></div>
+      </div>
+    `));
+    cs.push(card(5, "HRV Trend (28 Dagen)", `Nu ${STATE.hrv} ms`, lineChart(STATE.hrv28d, STATE.hrv28d.map((_,i)=>`Dag ${i+1}`), " ms", true, 125)));
+    cs.push(card(4, "7 Nachten Slaap", "Doel 8.0 u", barChart(STATE.sleep7d, STATE.sleep7L, " u", STATE.sleep7d.length - 1, 8.0, 125)));
+    cs.push(card(4, "Rusthartslag (28d)", `Vandaag ${STATE.rhr} bpm`, lineChart(STATE.rhr28d, STATE.rhr28d.map((_,i)=>`Dag ${i+1}`), " bpm", false, 110)));
+    cs.push(card(4, "24u Stress Scatter", `Gem. ${STATE.stressAvg}`, `
+      <svg class="chart" viewBox="0 0 360 112">
+        <line x1="10" y1="58" x2="350" y2="58" stroke="var(--edge)" stroke-dasharray="3 3"/>
+        ${STATE.stressScatter.map(p => `<circle cx="${(14+(p.h/23)*332).toFixed(1)}" cy="${(100-(p.v/100)*82).toFixed(1)}" r="4" fill="${p.v>46?"var(--accent)":"var(--bar)"}" data-tip="${String(p.h).padStart(2,"0")}:00 · Stress ${p.v}"/>`).join("")}
+        <text x="12" y="110" fill="var(--muted)" font-size="9">00:00</text><text x="168" y="110" fill="var(--muted)" font-size="9">12:00</text><text x="322" y="110" fill="var(--muted)" font-size="9">23:00</text>
+      </svg>
+    `));
+    cs.push(card(2, "VO2 Max", "Garmin", `
+      <div class="bignum num accent"><span data-count="${STATE.vo2max}" data-dec="1">0</span></div>
+      <div style="font-size:11px;color:var(--muted)">Ultra & Marathon fit</div>
+      <div class="sbox"><div class="l">Gewicht</div><div class="v">${STATE.weight} kg</div></div>
+    `));
+    cs.push(card(2, "2027 Predictor", "Op huidige vorm", `
+      <div class="list">
+        <div class="litem"><span>Rotterdam 42.2K</span><strong class="num accent">3:06:40</strong></div>
+        <div class="litem"><span>Coast Ultra 50K</span><strong class="num">4:32:00</strong></div>
+        <div class="litem"><span>Salland 60K</span><strong class="num">5:26:00</strong></div>
+        <div class="litem"><span>UTMB 48–50K</span><strong class="num">5:20–5:38</strong></div>
+      </div>
+    `));
+  }
+
+  else if (tab === "workouts") {
+    const totKm = STATE.workouts.reduce((a,b)=>a+b.km,0).toFixed(1);
+    setHeader(
+      `Laatste 10 sessies goed voor ${totKm} km`,
+      `verdeeld over trails, wegkilometers, de fiets en kracht.`,
+      [`Lopen ${STATE.sportMix.Run}% · Fietsen ${STATE.sportMix.Ride}% · Kracht ${STATE.sportMix.Strength}%`, `Langste duurloop 31.5 km`, `Consistent richting 12 feb`]
+    );
+    cs.push(card(6, "Laatste 10 Sessies", "Garmin Activiteiten", `
+      <div class="list">
+        ${STATE.workouts.map(w => `
+          <div class="litem">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="pill">${w.sport}</span>
+              <div><div style="font-weight:600">${w.title}</div><div style="font-size:10px;color:var(--muted)">${w.date}</div></div>
+            </div>
+            <div class="num" style="text-align:right;font-size:11px">
+              <div>${w.km>0?w.km+" km · ":""}${w.min} min</div>
+              <div class="muted">${w.hr} bpm</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `, 2));
+    cs.push(card(6, "Hartslagverloop Laatste Lange Duurloop", STATE.analysis.title,
+      lineChart(STATE.analysis.points.map(p=>p.hr), STATE.analysis.points.map(p=>`km ${p.km}`), " bpm", true, 125)
+    ));
+    const r = 46, c = 2 * Math.PI * r, s1 = (STATE.sportMix.Run/100)*c, s2 = (STATE.sportMix.Ride/100)*c, s3 = (STATE.sportMix.Strength/100)*c;
+    cs.push(card(6, "Sportmix (Trail/Weg · Fiets · Kracht)", "Op Trainingsduur", `
+      <div class="row" style="height:100%;justify-content:space-around">
+        <svg width="120" height="120" viewBox="0 0 120 120" style="transform:rotate(-90deg)">
+          <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--accent)" stroke-width="13" stroke-dasharray="${s1} ${c}"/>
+          <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--bar)" stroke-width="13" stroke-dasharray="${s2} ${c}" stroke-dashoffset="${-s1}"/>
+          <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--muted)" stroke-width="13" stroke-dasharray="${s3} ${c}" stroke-dashoffset="${-(s1+s2)}"/>
+        </svg>
+        <div style="display:flex;flex-direction:column;gap:7px;font-size:12px">
+          <div><span class="accent">●</span> Hardlopen & Trail — <strong class="num">${STATE.sportMix.Run}%</strong></div>
+          <div><span style="color:var(--bar)">●</span> Fietsen (Castle Classic) — <strong class="num">${STATE.sportMix.Ride}%</strong></div>
+          <div><span class="muted">●</span> Kracht & Prehab — <strong class="num">${STATE.sportMix.Strength}%</strong></div>
+        </div>
+      </div>
+    `));
+  }
+
+  else if (tab === "analysis") {
+    const A = STATE.analysis;
+    setHeader(
+      `${A.km} km duurloop geanalyseerd`,
+      `op gemiddeld ${A.avgPace} met ${A.avgHr} bpm.`,
+      [`Duur ${A.dur}`, `Aerobe ontkoppeling 3.1%`, `72% tijd in Z1–Z2 ultra-zone`]
+    );
+    cs.push(card(8, "Interactieve Sessie-Scrubber (HR · Tempo · Hoogte)", "Beweeg muis over grafiek", `
+      <div id="scrubTxt" class="row num" style="font-size:11.5px;margin-bottom:4px">
+        <span>Punt: <strong class="accent">km 16</strong></span>
+        <span>HR: <strong>148 bpm</strong></span>
+        <span>Tempo: <strong>5:02/km</strong></span>
+        <span>Hoogte: <strong>34 m</strong></span>
+      </div>
+      <div style="flex:1;min-height:0" id="scrubBox"></div>
+    `));
+    cs.push(card(4, "Tijd in Hartslagzones", A.dur, `
+      <div class="list">
+        ${A.zones.map(z => `
+          <div>
+            <div class="row" style="font-size:11px;margin-bottom:2px"><span>${z.z}</span><span class="num">${z.min}m (${z.pct}%)</span></div>
+            <div style="height:6px;background:var(--track);border-radius:99px;overflow:hidden">
+              <div style="width:${z.pct}%;height:100%;background:${z.z.includes("Z2")||z.z.includes("Z3")?"var(--accent)":"var(--bar)"}"></div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `));
+    cs.push(card(6, "Splits per Blok", "Stabiel Einde", `
+      <div class="list">
+        <div class="litem"><strong>km 1–7</strong><span class="num">5:09/km</span><span class="num muted">139 bpm</span></div>
+        <div class="litem"><strong>km 8–14</strong><span class="num">5:04/km</span><span class="num muted">144 bpm</span></div>
+        <div class="litem"><strong>km 15–21</strong><span class="num">5:00/km</span><span class="num muted">148 bpm</span></div>
+        <div class="litem"><strong>km 22–27</strong><span class="num">4:56/km</span><span class="num muted">152 bpm</span></div>
+        <div class="litem"><strong>km 28–31.5</strong><span class="num accent">4:48/km</span><span class="num muted">156 bpm</span></div>
+      </div>
+    `));
+    cs.push(card(6, "Coach Read · Seizoen 2027", "Ultra + Marathon Mix", `
+      <p style="font-size:12.5px;line-height:1.55">${A.coach}</p>
+      <div class="row" style="margin-top:8px">
+        <span class="pill">80g Carbs/u Getest</span>
+        <span class="pill">Cadans 178 spm</span>
+        <span class="pill">Excentrisch Sterk</span>
+      </div>
+    `));
+  }
+
+  else if (tab === "strength") {
+    const m = STATE.muscles, op = v => (0.2 + Math.min(1, v / 13) * 0.8).toFixed(2);
+    setHeader(
+      `Onderlichaam & kuiten dragen het volume`,
+      `voor strandkilometers, UTMB-afdalingen en klimvermogen op de fiets.`,
+      [`Trap-bar 145 kg`, `Calf raise 75 kg`, `2 sessies / week`]
+    );
+    cs.push(card(4, "Spierbelasting (Sets / Week)", "Voor & Achter", `
+      <svg viewBox="0 0 220 195" style="width:100%;max-height:220px;margin:auto">
+        <text x="52" y="13" text-anchor="middle" fill="var(--muted)" font-size="9">VOOR</text>
+        <circle cx="52" cy="28" r="8" fill="var(--track)" stroke="var(--edge)"/>
+        <rect x="34" y="40" width="36" height="13" rx="5" fill="var(--accent)" fill-opacity="${op(m.shoulders)}" data-tip="Schouders: ${m.shoulders} sets"/>
+        <rect x="38" y="55" width="28" height="19" rx="4" fill="var(--accent)" fill-opacity="${op(m.chest)}" data-tip="Borst: ${m.chest} sets"/>
+        <rect x="40" y="76" width="24" height="25" rx="4" fill="var(--accent)" fill-opacity="${op(m.core)}" data-tip="Core: ${m.core} sets"/>
+        <rect x="38" y="104" width="12" height="37" rx="5" fill="var(--accent)" fill-opacity="${op(m.quads)}" data-tip="Quads: ${m.quads} sets"/>
+        <rect x="54" y="104" width="12" height="37" rx="5" fill="var(--accent)" fill-opacity="${op(m.quads)}" data-tip="Quads: ${m.quads} sets"/>
+        <rect x="39" y="144" width="10" height="32" rx="4" fill="var(--accent)" fill-opacity="${op(m.calves)}" data-tip="Kuiten/Soleus: ${m.calves} sets"/>
+        <rect x="55" y="144" width="10" height="32" rx="4" fill="var(--accent)" fill-opacity="${op(m.calves)}" data-tip="Kuiten/Soleus: ${m.calves} sets"/>
+        <text x="166" y="13" text-anchor="middle" fill="var(--muted)" font-size="9">ACHTER</text>
+        <circle cx="166" cy="28" r="8" fill="var(--track)" stroke="var(--edge)"/>
+        <rect x="148" y="40" width="36" height="33" rx="5" fill="var(--accent)" fill-opacity="${op(m.back)}" data-tip="Rug: ${m.back} sets"/>
+        <rect x="150" y="76" width="32" height="24" rx="6" fill="var(--accent)" fill-opacity="${op(m.glutes)}" data-tip="Glutes: ${m.glutes} sets"/>
+        <rect x="152" y="103" width="12" height="38" rx="5" fill="var(--accent)" fill-opacity="${op(m.hamstrings)}" data-tip="Hamstrings: ${m.hamstrings} sets"/>
+        <rect x="168" y="103" width="12" height="38" rx="5" fill="var(--accent)" fill-opacity="${op(m.hamstrings)}" data-tip="Hamstrings: ${m.hamstrings} sets"/>
+        <rect x="153" y="144" width="10" height="32" rx="4" fill="var(--accent)" fill-opacity="${op(m.calves)}" data-tip="Kuiten/Soleus: ${m.calves} sets"/>
+        <rect x="169" y="144" width="10" height="32" rx="4" fill="var(--accent)" fill-opacity="${op(m.calves)}" data-tip="Kuiten/Soleus: ${m.calves} sets"/>
+      </svg>
+    `, 2));
+    cs.push(card(4, "Top Lifts & Progressie", "Laatste 6 Weken", `
+      <div class="list">
+        ${STATE.lifts.map(l => `
+          <div class="litem" style="flex-direction:column;align-items:stretch;gap:4px">
+            <div class="row"><strong>${l.name}</strong><span class="num accent">${l.val}</span></div>
+            <div style="height:28px">${lineChart(l.trend, l.trend.map((_,i)=>`W${i+1}`), " kg", true, 34)}</div>
+          </div>
+        `).join("")}
+      </div>
+    `, 2));
+    cs.push(card(4, "Weekvolume Kracht (Ton)", "6 Weken", barChart([9.4, 10.2, 10.8, 8.6, 11.4, 11.9], ["W1","W2","W3","Deload","W5","W6"], " t", 5, null, 110)));
+    cs.push(card(4, "Volgende Krachtsessie", "Donderdag · 45 min", `
+      <div class="list">
+        <div class="litem"><span>Trap-Bar Deadlift</span><span class="num">4 × 4 @ 130 kg</span></div>
+        <div class="litem"><span>Step-Downs (UTMB downhill prep)</span><span class="num">3 × 10 / been</span></div>
+        <div class="litem"><span>Seated Soleus Calf Raise</span><span class="num">4 × 12 @ 72.5 kg</span></div>
+      </div>
+    `));
+  }
+
+  else if (tab === "nutrition") {
+    const N = STATE.nutrition;
+    setHeader(
+      `${N.kcal} van ${N.kcalTarget} kcal binnen`,
+      `met ${N.p}g eiwit en actieve gut-training voor 50–60K ultras.`,
+      [`Eiwitdoel ${N.pTarget}g/dag`, `Koolhydraten ${N.c}/${N.cTarget}g`, `Ultra-regel: 80–90g carbs/u`]
+    );
+    cs.push(card(5, " Energie & Macro's Vandaag", `${N.kcal} / ${N.kcalTarget} kcal`, `
+      <div class="row" style="justify-content:space-around;height:100%">
+        ${ringChart(Math.round((N.kcal/N.kcalTarget)*100), 104, 9, `${N.kcal}`, "KCAL", true)}
+        ${ringChart(Math.round((N.p/N.pTarget)*100), 82, 7, `${N.p}g`, "EIWIT", false)}
+        ${ringChart(Math.round((N.c/N.cTarget)*100), 82, 7, `${N.c}g`, "CARBS", true)}
+        ${ringChart(Math.round((N.f/N.fTarget)*100), 82, 7, `${N.f}g`, "VET", false)}
+      </div>
+    `));
+    cs.push(card(4, "Eiwit per Dag vs. Doel", `Doel ${N.pTarget}g`, barChart(N.protein7d, STATE.sleep7L, "g", 6, N.pTarget, 115)));
+    cs.push(card(3, "Fuelling Rule · Ultras 2027", "Dutch Coast & UTMB", `
+      <p style="font-size:12px;line-height:1.5">Elke duurloop > 90 min: <strong>80–90 g koolhydraten/uur</strong> (2:1 glucose:fructose) + <strong>600 mg natrium/u</strong> zodat maag en darmen klaar zijn voor 50–60 km.</p>
+      <span class="pill">Gut-Training Protocol</span>
+    `));
+    cs.push(card(12, "Voedingslog Vandaag + Snel Toevoegen", `${N.meals.length} items`, `
+      <div class="list" style="max-height:105px" id="mealList">
+        ${N.meals.map(m => `
+          <div class="litem">
+            <div><strong class="num accent" style="margin-right:8px">${m.time}</strong>${m.item}</div>
+            <span class="num muted">${m.kcal} kcal · P ${m.p}g · C ${m.c}g · F ${m.f}g</span>
+          </div>
+        `).join("")}
+      </div>
+      <div class="inprow">
+        <input id="mealInp" placeholder="Typ een maaltijd (bijv. 'Kwark met muesli en banaan 520 kcal 35p') en druk op Enter..."/>
+        <button class="btn" id="mealBtn">Log Maaltijd</button>
+      </div>
+    `));
+  }
+
+  else if (tab === "plan") {
+    setHeader(
+      `Weekvolume op 78% van gepland doel`,
+      `in de opbouw naar Dutch Coast Ultra 50KM (12 feb).`,
+      [`68 / 86 km deze week`, `Zondag: 34 km duin-simulatie`, `0 gemiste sleuteltrainingen`]
+    );
+    const days = Array.from({length: 28}, (_, i) => {
+      const d = i + 1, isToday = d === 29 - 7;
+      const lbl = i % 7 === 6 ? "Long 30K+" : i % 7 === 5 ? "Ride 60K" : i % 7 === 3 ? "Tempo" : i % 7 === 1 ? "Kracht" : i % 7 === 0 ? "Rust" : "Z2 Run";
+      return `<div class="ccell ${d < 22 ? "done" : ""} ${isToday ? "today" : ""}">
+        <span class="num muted">${d}</span>
+        <span style="font-weight:600;color:${lbl.includes("Long")||lbl.includes("Tempo")?"var(--accent)":"var(--text)"}">${lbl}</span>
+      </div>`;
+    }).join("");
+    cs.push(card(8, "4-Weken Trainingsblok Overzicht", "Gepland & Voltooid", `<div class="cal">${days}</div>`, 2));
+    cs.push(card(4, "Deze Week tegen Doel", "Week 10", `
+      <div class="row"><div><div class="bignum num accent">68.5 <span style="font-size:14px">/ 86 km</span></div><div style="font-size:11px;color:var(--muted);margin-top:3px">Lopen + 58 km op de fiets</div></div>${ringChart(79, 78, 8, "79%", "WEEK", true)}</div>
+      <div class="sbox"><div class="l">Hoogtemeters deze week</div><div class="v">640 m+ (UTMB basis)</div></div>
+    `));
+    cs.push(card(4, "Up Next (Komende 4 Dagen)", "Sleutelsessies", `
+      <div class="list">
+        <div class="litem"><span>Wo · Herstelrit Indoor</span><span class="num">45 min Z1</span></div>
+        <div class="litem"><span>Do · Kracht + 10K Aeroob</span><span class="num">10 km</span></div>
+        <div class="litem"><span>Za · Back-to-Back Trail</span><span class="num">16 km</span></div>
+        <div class="litem"><strong class="accent">Zo · Strand & Duin Long Run</strong><strong class="num accent">34 km</strong></div>
+      </div>
+    `));
+  }
+
+  else if (tab === "race") {
+    setHeader(
+      `6 hoofddoelen van februari t/m juni 2027`,
+      `van 50K kust-ultra en 60K trail naar Rotterdam, 2× UTMB en 110K fietsen.`,
+      [`Start: 12 feb Dutch Coast 50K (${daysUntil("2027-02-12")}d)`, `11 apr Marathon Rotterdam`, `Slot: 19 jun Castle Classic 110K`]
+    );
+    cs.push(card(12, "2027 Wedstrijd-Tijdlijn (met NOW-pin)", "Dec 2026 → Jun 2027", `
+      <svg class="chart" viewBox="0 0 920 115">
+        <line x1="30" y1="56" x2="890" y2="56" stroke="var(--edge)" stroke-width="3"/>
+        <line x1="30" y1="56" x2="95" y2="56" stroke="var(--accent)" stroke-width="3"/>
+        <circle cx="95" cy="56" r="6" fill="var(--accent)"/>
+        <text x="95" y="34" text-anchor="middle" fill="var(--accent)" font-size="10" font-weight="700">NOW (29 Dec)</text>
+        ${RACES_2027.map((r, i) => {
+          const x = 195 + i * 134;
+          return `
+            <circle cx="${x}" cy="56" r="7" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5" data-tip="${r.short} 2027 · ${r.name} (${r.dist}) — nog ${daysUntil(r.date)} dagen"/>
+            <text x="${x}" y="${i%2===0?28:82}" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="600">${r.name}</text>
+            <text x="${x}" y="${i%2===0?41:96}" text-anchor="middle" fill="var(--muted)" font-size="9.5">${r.short} · ${r.dist}</text>
+          `;
+        }).join("")}
+      </svg>
+    `));
+    const wk = [
+      { d: "Ma", s: "Rust / Mob", v: "15m", t: false },
+      { d: "Di", s: "Duin Tempo", v: "17 km", t: true },
+      { d: "Wo", s: "Z1 Fiets", v: "45m", t: false },
+      { d: "Do", s: "Kracht + Run", v: "10 km", t: false },
+      { d: "Vr", s: "Rust", v: "—", t: false },
+      { d: "Za", s: "Trail B2B", v: "16 km", t: false },
+      { d: "Zo", s: "Kust Long", v: "34 km", t: false }
+    ];
+    cs.push(card(7, "Deze Week (Dinsdag Uitgelicht)", "7-Dagen Structuur", `
+      <div class="wcols">
+        ${wk.map(x => `<div class="dcol ${x.t?"today":""}">
+          <span style="font-weight:700;color:${x.t?"var(--accent)":"var(--muted)"}">${x.d}</span>
+          <span style="font-weight:600">${x.s}</span>
+          <span class="num muted">${x.v}</span>
+        </div>`).join("")}
+      </div>
+    `));
+    cs.push(card(5, "Zones & Drempels", "Lopen & Fietsen", `
+      <div class="list">
+        <div class="litem"><span>Ultra Pace (50–60K)</span><strong class="num">5:15 – 5:35 /km · 142–150 bpm</strong></div>
+        <div class="litem"><span>Marathon Rotterdam Pace</span><strong class="num accent">4:25 /km · 162 bpm</strong></div>
+        <div class="litem"><span>Lactaatdrempel (LT2)</span><strong class="num">4:06 /km · 173 bpm</strong></div>
+        <div class="litem"><span>Fiets FTP (Castle Classic)</span><strong class="num">275 W (3.7 W/kg)</strong></div>
+      </div>
+    `));
+  }
+
+  else if (tab === "year") {
+    const totH = STATE.yearHours.reduce((a,b)=>a+b,0);
+    setHeader(
+      `${totH} trainingsuren dit jaar opgebouwd`,
+      `als fundament voor je 6 ultra-, marathon- en fietsdoelen in 2027.`,
+      [`312 actieve dagen`, `Hardlopen/Trail 415 u · Fietsen 142 u · Kracht 86 u`, `0 langdurige blessures`]
+    );
+    let rects = "";
+    for (let w = 0; w < 52; w++) {
+      for (let d = 0; d < 7; d++) {
+        const lvl = ((w * 7 + d * 3) % 11 === 0) ? 0 : ((w + d) % 4) + 1;
+        const op = [0.08, 0.25, 0.48, 0.72, 0.95][lvl];
+        rects += `<rect x="${w*13}" y="${d*13}" width="10" height="10" rx="2" fill="var(--accent)" fill-opacity="${op}" data-tip="Week ${w+1} · Intensiteit ${lvl}/4"/>`;
+      }
+    }
+    cs.push(card(12, "365-Dagen Trainings-Heatmap", "Elke getrainde dag licht op", `<svg class="chart" viewBox="0 0 676 92">${rects}</svg>`));
+    cs.push(card(5, "Uren per Maand", `${totH} u totaal`, barChart(STATE.yearHours, ["J","F","M","A","M","J","J","A","S","O","N","D"], " u", 11, null, 112)));
+    cs.push(card(3, "Uren per Sport", "Jaarbasis", `
+      <div class="list">
+        <div class="litem"><span>Trail & Weglopen</span><strong class="num accent">415 u</strong></div>
+        <div class="litem"><span>Wielrennen</span><strong class="num">142 u</strong></div>
+        <div class="litem"><span>Kracht & Core</span><strong class="num">86 u</strong></div>
+      </div>
+    `));
+    cs.push(card(4, "2027 Campagne Highlights", "6 Events Klaar", `
+      <div class="list">
+        <div class="litem"><span>Feb–Mrt Ultra Dubbel</span><strong class="num">50K + 60K</strong></div>
+        <div class="litem"><span>Apr Snelheidspiek</span><strong class="num accent">Rotterdam 42.2K</strong></div>
+        <div class="litem"><span>Mei–Jun UTMB Dubbel</span><strong class="num">Alsace + Mozart</strong></div>
+        <div class="litem"><span>19 Jun Fiets Finale</span><strong class="num">110K Duitsland</strong></div>
+      </div>
+    `));
+  }
+
+  else if (tab === "brain") {
+    setHeader(
+      `Athlete Brain verbindt 300 datapunten`,
+      `rond jouw 6 wedstrijden, herstelregels en Garmin-historie.`,
+      [`6 doelen in eerste helft 2027`, `Back-to-back ultra & UTMB logica`, `Beweeg over een knoop voor relaties`]
+    );
+    cs.push(card(7, "Neural Training Graph (300 Knopen)", "Hover vergroot knoop + verbindt 3 buren", `
+      <canvas id="brainCanvas" style="width:100%;height:100%;display:block;cursor:crosshair"></canvas>
+    `, 2));
+    cs.push(card(5, "Wat Athlete OS over Ricardo onthoudt", "Actief Geheugen", `
+      <div class="list">
+        <div class="litem" style="flex-direction:column;align-items:flex-start;gap:3px">
+          <span class="pill">2027 Kalender (6 Doelen)</span>
+          <span>12 feb Dutch Coast 50K → 6 mrt Sallandtrail 60K → 11 apr Marathon Rotterdam → 16 mei UTMB Alsace 48K → 5 jun Mozart Trail UTMB 50K → 19 jun Castle Classic 110K.</span>
+        </div>
+        <div class="litem" style="flex-direction:column;align-items:flex-start;gap:3px">
+          <span class="pill">Voeding & Pacing Regel</span>
+          <span>80–90g carbs/u testen in elke lange duurloop; na Sallandtrail 60K direct 4 weken specifieke marathonsnelheid voor Rotterdam.</span>
+        </div>
+        <div class="litem" style="flex-direction:column;align-items:flex-start;gap:3px">
+          <span class="pill">Fysiek Aandachtspunt</span>
+          <span>Excentrische quad- en soleus-kracht vasthouden voor de overgang van vlakke marathon naar UTMB Alsace & Mozart hoogtemeters.</span>
+        </div>
+        <div class="litem" style="flex-direction:column;align-items:flex-start;gap:3px">
+          <span class="pill">Bronnen</span>
+          <span>Garmin Personal API gekoppeld via automatische GitHub Actions cloud-sync.</span>
+        </div>
+      </div>
+    `, 2));
+  }
+
+  else if (tab === "sources") {
+    setHeader(
+      `Garmin Personal API pipeline staat klaar`,
+      `voor automatische achtergrond-updates zonder handmatig werk.`,
+      [`4 gekoppelde datastromen`, `GitHub Actions elke 4 uur`, `90-dagen dekking bewaakt`]
+    );
+    STATE.sources.forEach(s => {
+      cs.push(card(6, s.name, s.status, `
+        <div style="font-size:12px;color:var(--muted);line-height:1.45">${s.feeds}</div>
+        <div style="margin-top:10px">
+          <div class="row" style="font-size:11px;margin-bottom:4px"><span>Dekking laatste 90 dagen</span><strong class="num accent">${s.days} / 90 dagen</strong></div>
+          <div style="height:7px;background:var(--track);border-radius:99px;overflow:hidden">
+            <div style="width:${Math.round((s.days/90)*100)}%;height:100%;background:var(--accent)"></div>
+          </div>
+        </div>
+      `));
+    });
+    cs.push(card(12, "Totale Data-Integriteit & Sync Status", STATE.syncedAt ? `Laatste Garmin sync: ${STATE.syncedAt}` : "Wacht op eerste GitHub Action run", `
+      <div class="row">
+        <div style="font-size:12.5px;color:var(--muted)">Zodra <code style="color:var(--accent)">sync.yml</code> op GitHub draait, overschrijft <code style="color:var(--accent)">garmin_data.js</code> automatisch je HRV, slaap, rusthartslag, VO2max en laatste 10 workouts terwijl jouw 2027 wedstrijdkalender behouden blijft.</div>
+        <button class="btn" id="refreshBtn">Nu Verversen</button>
+      </div>
+    `));
+  }
+
+  return cs;
+}
+
+/* ---------- INTERACTIVE WIDGETS ---------- */
+function mountScrubber() {
+  const box = document.getElementById("scrubBox");
+  if (!box) return;
+  const pts = STATE.analysis.points, w = 560, h = 135;
+  const hrs = pts.map(p=>p.hr), pcs = pts.map(p=>p.paceSec), els = pts.map(p=>p.elev);
+  const mapY = (v, arr, top, bot) => {
+    const mn = Math.min(...arr), mx = Math.max(...arr), sp = mx - mn || 1;
+    return bot - ((v - mn) / sp) * (bot - top);
+  };
+  const xAt = i => 14 + (i / Math.max(1, pts.length - 1)) * (w - 28);
+  const hrD = pts.map((p,i)=>`${i?"L":"M"}${xAt(i).toFixed(1)},${mapY(p.hr,hrs,14,116).toFixed(1)}`).join(" ");
+  const pcD = pts.map((p,i)=>`${i?"L":"M"}${xAt(i).toFixed(1)},${mapY(p.paceSec,pcs,116,18).toFixed(1)}`).join(" ");
+  const elD = pts.map((p,i)=>`${i?"L":"M"}${xAt(i).toFixed(1)},${mapY(p.elev,els,72,122).toFixed(1)}`).join(" ") + ` L${xAt(pts.length-1)},125 L14,125 Z`;
+
+  box.innerHTML = `<svg class="chart" id="scrubSvg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="cursor:ew-resize">
+    <path d="${elD}" fill="var(--track)"/>
+    <path class="dline" d="${pcD}" fill="none" stroke="var(--bar)" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <path class="dline" d="${hrD}" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+    <line id="sLine" x1="${xAt(Math.floor(pts.length/2))}" y1="8" x2="${xAt(Math.floor(pts.length/2))}" y2="126" stroke="var(--accent)" stroke-width="1.3"/>
+  </svg>`;
+  const svg = document.getElementById("scrubSvg"), sLine = document.getElementById("sLine"), out = document.getElementById("scrubTxt");
+  svg.addEventListener("pointermove", e => {
+    const rect = svg.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const idx = Math.round(ratio * (pts.length - 1)), p = pts[idx], x = xAt(idx);
+    sLine.setAttribute("x1", x); sLine.setAttribute("x2", x);
+    out.innerHTML = `<span>Punt: <strong class="accent">km ${p.km}</strong></span><span>HR: <strong>${p.hr} bpm</strong></span><span>Tempo: <strong>${fmtPace(p.paceSec)}</strong></span><span>Hoogte: <strong>${p.elev} m</strong></span>`;
+  });
+}
+
+function mountBrain() {
+  const cv = document.getElementById("brainCanvas");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  let w = cv.width = cv.clientWidth * devicePixelRatio, h = cv.height = cv.clientHeight * devicePixelRatio;
+  const N = 300, cx = w / 2, cy = h / 2;
+  const labels = ["Dutch Coast 50K","Sallandtrail 60K","Rotterdam 42.2K","UTMB Alsace 48K","Mozart UTMB 50K","Castle Classic 110K","HRV Baseline","85g Carbs/u","Soleus Kracht","Garmin Sync"];
+  const nodes = Array.from({length: N}, (_, i) => {
+    const ang = Math.random() * Math.PI * 2, rad = 20 + Math.pow(Math.random(), 0.65) * Math.min(w, h) * 0.43;
+    return {
+      x: cx + (Math.random() - 0.5) * 14, y: cy + (Math.random() - 0.5) * 14,
+      tx: cx + Math.cos(ang) * rad, ty: cy + Math.sin(ang) * rad,
+      vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28,
+      hub: i < labels.length, label: labels[i] || `Node #${i}`
+    };
+  });
+  let mx = -999, my = -999, t = 0;
+  cv.addEventListener("pointermove", e => {
+    const r = cv.getBoundingClientRect();
+    mx = (e.clientX - r.left) * devicePixelRatio;
+    my = (e.clientY - r.top) * devicePixelRatio;
+  });
+  cv.addEventListener("pointerleave", () => { mx = -999; my = -999; hideTip(); });
+
+  function frame() {
+    t++;
+    ctx.clearRect(0, 0, w, h);
+    const st = getComputedStyle(document.documentElement);
+    const acc = st.getPropertyValue("--accent").trim() || "#ff7a3d";
+    const bar = st.getPropertyValue("--bar").trim() || "#ffffff";
+
+    let hov = null, bestD = 26 * devicePixelRatio;
+    nodes.forEach(n => {
+      if (t < 85) { n.x += (n.tx - n.x) * 0.08; n.y += (n.ty - n.y) * 0.08; }
+      else {
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < 16 || n.x > w - 16) n.vx *= -1;
+        if (n.y < 16 || n.y > h - 16) n.vy *= -1;
+      }
+      const d = Math.hypot(n.x - mx, n.y - my);
+      if (d < bestD) { bestD = d; hov = n; }
+    });
+
+    if (hov) {
+      const near = nodes.filter(n => n !== hov).sort((a,b) => Math.hypot(a.x-hov.x,a.y-hov.y) - Math.hypot(b.x-hov.x,b.y-hov.y)).slice(0, 3);
+      ctx.strokeStyle = acc; ctx.lineWidth = 1.4 * devicePixelRatio;
+      near.forEach(nb => { ctx.beginPath(); ctx.moveTo(hov.x, hov.y); ctx.lineTo(nb.x, nb.y); ctx.stroke(); });
+    }
+
+    nodes.forEach(n => {
+      ctx.beginPath();
+      if (n === hov) {
+        ctx.arc(n.x, n.y, 7 * devicePixelRatio, 0, Math.PI * 2);
+        ctx.strokeStyle = acc; ctx.lineWidth = 2.2 * devicePixelRatio; ctx.stroke();
+      } else {
+        ctx.arc(n.x, n.y, (n.hub ? 3.8 : 2.1) * devicePixelRatio, 0, Math.PI * 2);
+        ctx.fillStyle = n.hub ? acc : bar;
+        ctx.globalAlpha = n.hub ? 0.95 : 0.48;
+        ctx.fill(); ctx.globalAlpha = 1;
+      }
+    });
+    brainRAF = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* ---------- RENDER & CHOREOGRAPHY ---------- */
+let switchTimer = null;
+function renderTab(tab, animateSwitch = true) {
+  activeTab = tab;
+  if (brainRAF) { cancelAnimationFrame(brainRAF); brainRAF = null; }
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  clearTimeout(switchTimer);
+
+  const delay = animateSwitch ? 85 : 0;
+  switchTimer = setTimeout(() => {
+    const cards = buildCards(tab);
+    cards.forEach(c => grid.appendChild(c));
+
+    const stag = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--stagger")) || 60;
+    cards.forEach((c, i) => setTimeout(() => c.classList.add("in"), i * stag + 15));
+
+    requestAnimationFrame(() => {
+      grid.querySelectorAll(".rarc").forEach(a => { a.style.strokeDashoffset = a.dataset.off; });
+      grid.querySelectorAll("[data-count]").forEach(el => countUp(el, parseFloat(el.dataset.count), parseInt(el.dataset.dec || "0")));
+      mountScrubber();
+      mountBrain();
+
+      grid.querySelectorAll("[data-tip]").forEach(el => {
+        el.addEventListener("pointermove", e => showTip(e, el.dataset.tip));
+        el.addEventListener("pointerleave", hideTip);
+      });
+
+      const chk = document.getElementById("chkList");
+      if (chk) chk.querySelectorAll(".chk").forEach(row => {
+        row.addEventListener("change", () => {
+          const i = +row.dataset.i;
+          STATE.checklist[i].done = !STATE.checklist[i].done;
+          renderTab("today", false);
+        });
+      });
+
+      const mInp = document.getElementById("mealInp"), mBtn = document.getElementById("mealBtn");
+      if (mInp && mBtn) {
+        const addMeal = () => {
+          const txt = mInp.value.trim();
+          if (!txt) return;
+          const kM = txt.match(/(\d{2,4})\s*kcal/i), pM = txt.match(/(\d{1,3})\s*p/i);
+          const kcal = kM ? +kM[1] : 480, p = pM ? +pM[1] : 30, c = Math.round((kcal - p*4)*0.65/4), f = Math.max(6, Math.round((kcal - p*4 - c*4)/9));
+          const now = new Date().toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+          STATE.nutrition.meals.push({ time: now, item: txt.replace(/\d+\s*(kcal|p)\b/gi, "").trim() || txt, kcal, p, c, f });
+          STATE.nutrition.kcal += kcal; STATE.nutrition.p += p; STATE.nutrition.c += c; STATE.nutrition.f += f;
+          STATE.nutrition.protein7d[6] = STATE.nutrition.p;
+          renderTab("nutrition", false);
+        };
+        mBtn.addEventListener("click", addMeal);
+        mInp.addEventListener("keydown", e => { if (e.key === "Enter") addMeal(); });
+      }
+
+      const rBtn = document.getElementById("refreshBtn");
+      if (rBtn) rBtn.addEventListener("click", pollLiveJson);
+    });
+  }, delay);
+}
+
+/* ---------- BOOT ---------- */
+function init() {
+  if (window.GARMIN_LIVE) applyGarmin(window.GARMIN_LIVE);
+
+  const rail = document.getElementById("rail");
+  rail.innerHTML = `<div class="avatar" title="${STATE.name}">${STATE.initials}</div>` +
+    TABS.map(t => `<button class="nav-btn" data-tab="${t.id}" aria-label="${t.name}"><svg viewBox="0 0 24 24">${t.icon}</svg><span class="nav-pill">${t.name}</span></button>`).join("");
+  rail.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => renderTab(b.dataset.tab, true)));
+
+  const themes = ["Glass", "Calm", "Editorial", "Night", "Kinetic"];
+  const tBox = document.getElementById("themes");
+  tBox.innerHTML = themes.map(th => `<button class="tpill ${th==="Glass"?"active":""}" data-th="${th.toLowerCase()}">${th}</button>`).join("");
+  tBox.querySelectorAll(".tpill").forEach(b => b.addEventListener("click", () => {
+    document.documentElement.dataset.theme = b.dataset.th;
+    tBox.querySelectorAll(".tpill").forEach(x => x.classList.toggle("active", x === b));
+  }));
+
+  renderTab("today", false);
+  pollLiveJson();
+  setInterval(pollLiveJson, 300000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) pollLiveJson(); });
+}
+init();
+</script>
+</body>
+</html>
